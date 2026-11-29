@@ -1,0 +1,80 @@
+import { useEffect } from 'react';
+import { View } from 'react-native';
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import * as SplashScreen from 'expo-splash-screen';
+import { useFonts } from 'expo-font';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import {
+  InstrumentSans_400Regular,
+  InstrumentSans_500Medium,
+  InstrumentSans_600SemiBold,
+  InstrumentSans_700Bold,
+} from '@expo-google-fonts/instrument-sans';
+import {
+  Fraunces_400Regular,
+  Fraunces_600SemiBold,
+  Fraunces_700Bold,
+} from '@expo-google-fonts/fraunces';
+import { EBGaramond_400Regular } from '@expo-google-fonts/eb-garamond';
+import { Literata_400Regular } from '@expo-google-fonts/literata';
+import { SourceSerif4_400Regular } from '@expo-google-fonts/source-serif-4';
+import { AtkinsonHyperlegible_400Regular } from '@expo-google-fonts/atkinson-hyperlegible';
+import { Gelasio_400Regular } from '@expo-google-fonts/gelasio';
+import { palette } from '@/theme';
+
+void SplashScreen.preventAutoHideAsync().catch(() => undefined);
+
+export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({
+    InstrumentSans_400Regular,
+    InstrumentSans_500Medium,
+    InstrumentSans_600SemiBold,
+    InstrumentSans_700Bold,
+    Fraunces_400Regular,
+    Fraunces_600SemiBold,
+    Fraunces_700Bold,
+    EBGaramond_400Regular,
+    Literata_400Regular,
+    SourceSerif4_400Regular,
+    AtkinsonHyperlegible_400Regular,
+    Gelasio_400Regular,
+  });
+
+  useEffect(() => {
+    if (fontsLoaded || fontError) {
+      void SplashScreen.hideAsync();
+    }
+  }, [fontsLoaded, fontError]);
+
+  if (!fontsLoaded && !fontError) {
+    return <View style={{ flex: 1, backgroundColor: palette.paper }} />;
+  }
+
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <StatusBar style="dark" />
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: palette.paper },
+            animation: 'slide_from_right',
+          }}
+        >
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="book/[id]" />
+          <Stack.Screen
+            name="read/[id]"
+            options={{ animation: 'fade', gestureEnabled: false }}
+          />
+          <Stack.Screen name="search" options={{ animation: 'fade_from_bottom' }} />
+          <Stack.Screen name="settings/sources" />
+          <Stack.Screen name="settings/vault" />
+          <Stack.Screen name="settings/about" />
+        </Stack>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
+}
