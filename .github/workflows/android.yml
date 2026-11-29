@@ -30,11 +30,6 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Install Android build packages
-        run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.1.12297006" "cmake;3.22.1"
-
       - name: Install JavaScript dependencies
         run: npm ci --no-audit --no-fund
 
