@@ -41,7 +41,7 @@ The live LNReader plugin runtime, source reachability sweep, captcha attention q
 
 ## Development
 
-Requirements: Node 22+, JDK 21, Android SDK 36, NDK `27.1.12297006`, CMake `3.22.1`.
+Requirements: Node 22+, JDK 21, Android SDK 37 / build-tools 37.0.0, NDK `27.1.12297006`, CMake `3.22.1`.
 
 ```bash
 npm ci
