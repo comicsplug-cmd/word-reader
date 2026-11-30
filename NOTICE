@@ -1,0 +1,11 @@
+WORD
+====
+
+This project was bootstrapped from the Expo application template.
+
+- Expo template: MIT, Copyright (c) 2015-present 650 Industries, Inc.
+- LNReader plugin catalog: MIT, Copyright (c) LNReader contributors
+- Bundled classics: public domain, sourced from Standard Ebooks
+- Catalog metadata: MangaUpdates
+
+Third-party packages retain their own licenses as listed in package-lock.json.
