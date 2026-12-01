@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { View } from 'react-native';
+import * as SystemUI from 'expo-system-ui';
 import {
   DarkTheme,
   DefaultTheme,
@@ -63,6 +64,12 @@ function RootNavigator() {
       void SplashScreen.hideAsync();
     }
   }, [fontsLoaded, fontError]);
+
+  // Keep the native window behind the React tree on the same ground, so a dark
+  // phone never flashes a paper-white frame on launch or during transitions.
+  useEffect(() => {
+    void SystemUI.setBackgroundColorAsync(palette.paper).catch(() => undefined);
+  }, [palette.paper]);
 
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
   const navigationTheme = {
