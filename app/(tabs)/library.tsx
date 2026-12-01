@@ -233,7 +233,7 @@ export default function LibraryScreen() {
           style={({ pressed }) => [styles.vault, pressed && styles.pressed]}
         >
           <LinearGradient
-            colors={[palette.ink, '#30231A', '#4A3021']}
+            colors={[palette.night, '#30231A', '#4A3021']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={StyleSheet.absoluteFill}

@@ -176,7 +176,7 @@ export default function SourcesScreen() {
         style={({ pressed }) => [styles.repoCard, pressed && styles.pressed]}
       >
         <LinearGradient
-          colors={[palette.ink, '#2C2118', '#4A3022']}
+          colors={[palette.night, '#2C2118', '#4A3022']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={StyleSheet.absoluteFill}
@@ -236,9 +236,9 @@ export default function SourcesScreen() {
           </Text>
           <View style={styles.syncButton}>
             {syncing ? (
-              <ActivityIndicator size="small" color={palette.ink} />
+              <ActivityIndicator size="small" color={palette.inkOnCream} />
             ) : (
-              <RefreshCw size={13} color={palette.ink} />
+              <RefreshCw size={13} color={palette.inkOnCream} />
             )}
             <Text style={styles.syncText}>{syncing ? 'Syncing' : 'Sync now'}</Text>
           </View>
@@ -590,7 +590,7 @@ const makeStyles = (palette: Palette) => StyleSheet.create({
   syncText: {
     fontFamily: fonts.uiSemi,
     fontSize: 10.5,
-    color: palette.ink,
+    color: palette.inkOnCream,
   },
   attention: {
     flexDirection: 'row',
@@ -671,7 +671,7 @@ const makeStyles = (palette: Palette) => StyleSheet.create({
     marginTop: 1,
   },
   filterTextActive: {
-    color: palette.cream,
+    color: palette.onInverseSurface,
   },
   listHeader: {
     flexDirection: 'row',

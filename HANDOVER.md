@@ -106,7 +106,7 @@ same signing identity — Android will refuse the install.
 | `softwareKeyboardLayoutMode` | `resize` | search field stays visible |
 | `permissions` | `INTERNET` only | nothing else is needed |
 | `newArchEnabled` / `jsEngine` | `true` / `hermes` | RN 0.88 defaults, explicit |
-| R8 (`minifyEnabled`) + `shrinkResources` | on | smaller, obfuscated release |
+| R8 (`minifyEnabled`) | off (Expo default) | opt in with `-Pandroid.enableMinifyInReleaseBuilds=true` after testing |
 | splash | light + `dark` variant | no white flash on a dark phone |
 | edge-to-edge | mandatory on Android 16, no config key | the SDK rejects the old key |
 
@@ -237,8 +237,7 @@ export WORD_KEYSTORE_PASSWORD=...   # from keystore.properties
 export WORD_KEY_ALIAS=word
 export WORD_KEY_PASSWORD="$WORD_KEYSTORE_PASSWORD"
 ./gradlew :app:assembleRelease \
-  -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64 \
-  -Pandroid.enableShrinkResourcesInReleaseBuilds=true
+  -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64
 ```
 
 Do not run `expo prebuild --clean` in this environment: the sandbox blocks the

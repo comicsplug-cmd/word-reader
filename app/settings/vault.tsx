@@ -108,7 +108,7 @@ export default function VaultScreen() {
           style={({ pressed }) => [styles.hero, pressed && styles.pressed]}
         >
           <LinearGradient
-            colors={[palette.ink, '#2C2118', '#4B3021']}
+            colors={[palette.night, '#2C2118', '#4B3021']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={StyleSheet.absoluteFill}
@@ -147,9 +147,9 @@ export default function VaultScreen() {
 
           <View style={styles.heroButton}>
             {busy ? (
-              <ActivityIndicator size="small" color={palette.ink} />
+              <ActivityIndicator size="small" color={palette.inkOnCream} />
             ) : (
-              <FolderOpen size={14} color={palette.ink} />
+              <FolderOpen size={14} color={palette.inkOnCream} />
             )}
             <Text style={styles.heroButtonText}>
               {vaultUri ? 'Change folder' : 'Choose folder'}
