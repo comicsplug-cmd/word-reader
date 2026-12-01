@@ -14,6 +14,13 @@ pack and toolchain live in the separate public repo
 - v0.1.0 APK: `releases/tag/v0.1.0` (commit `735affb`).
 - v0.2.0 is the current build: live sources, dark mode, deterministic Android
   back, release signing (`versionCode` 3).
+- v0.2.0 APK (built by CI run `46597176725`, commit `cbc80e6`):
+  `C:\Users\heycl\Downloads\The Reader\WORD-0.2.0-universal.apk`
+  - 96 487 008 bytes, universal (`arm64-v8a`, `armeabi-v7a`, `x86_64`)
+  - SHA-256 `09ab43c891084165a42d720c1b9109de857f083199e80ace470d02291a816948`
+  - Signed v2, `CN=WORD Reader`, certificate SHA-256
+    `422ee0fd7a6a5bc5a7d6881c45aa590742d7272f86837aacaedb90d2f107485e`
+  - v0.1.x was debug-signed, so moving to 0.2.0 needs one uninstall first.
 - Source pack: `https://raw.githubusercontent.com/comicsplug-cmd/word-plugins/main/dist`
 
 ## Architecture rules (do not drift)
