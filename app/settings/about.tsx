@@ -30,7 +30,7 @@ const CREDITS = [
   {
     title: 'WORD source pack',
     role: 'Curated sources · MIT',
-    note: 'Nine checked sources with taxonomy, manifests and health probes. Chapter text is fetched live and never bundled with the app.',
+    note: 'Curated sources with taxonomy, manifests and health probes. Chapter text is fetched live and never bundled with the app.',
     url: 'https://github.com/comicsplug-cmd/word-plugins',
   },
   {

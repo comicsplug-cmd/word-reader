@@ -58,6 +58,7 @@ const USER_AGENT =
 
 const loaded = new Map<string, Promise<PluginApi>>();
 const lastRequest = new Map<string, number>();
+const storageMemory = new Map<string, unknown>();
 
 const NOVEL_STATUS = {
   Ongoing: 'Ongoing',
@@ -75,6 +76,120 @@ const FILTER_TYPES = {
   CheckBox: 'CheckBox',
   Button: 'Button',
 } as const;
+
+const PLUGIN_ERROR = {
+  Captcha: 'Captcha error, please open in webview',
+  Cloudflare: 'Cloudflare is blocking requests. Try again later.',
+  RateLimited: 'Too many requests (429). Please try again later.',
+  NotFound: 'Content not found (404), it may have been removed from this source.',
+  NovelNotFound: 'Novel not found (404), it may have been removed from this source.',
+  ChapterNotFound: 'Chapter not found (404), it may have been removed from this source.',
+  AuthRequired: 'Authentication required. Please log in via WebView.',
+  EmptyContent: 'No readable content was found.',
+  InvalidResponse: 'Invalid response from source.',
+  NetworkError: 'Could not reach site, please try to open in webview.',
+} as const;
+
+const ERROR_CODES: Record<number, string> = {
+  401: PLUGIN_ERROR.AuthRequired,
+  403: PLUGIN_ERROR.Cloudflare,
+  404: PLUGIN_ERROR.NotFound,
+  429: PLUGIN_ERROR.RateLimited,
+  503: PLUGIN_ERROR.Cloudflare,
+};
+
+const CHALLENGE_TITLES = [
+  'bot verification',
+  'you are being redirected...',
+  'un instant...',
+  'one moment...',
+  'just a moment...',
+  'redirecting...',
+  'attention required! | cloudflare',
+];
+
+type PluginErrorLike = Error & {
+  code?: string;
+  status?: number;
+  url?: string;
+};
+
+function createPluginError(
+  code: string,
+  options?: { message?: string; status?: number; url?: string },
+): PluginErrorLike {
+  const error = new Error(options?.message || code) as PluginErrorLike;
+  error.name = 'PluginError';
+  error.code = code;
+  if (options?.status !== undefined) error.status = options.status;
+  if (options?.url) error.url = options.url;
+  return error;
+}
+
+function httpError(status: number, message?: string, url?: string): PluginErrorLike {
+  const code = ERROR_CODES[status] ?? PLUGIN_ERROR.NetworkError;
+  const text =
+    code === PLUGIN_ERROR.NetworkError && status
+      ? `Could not reach site (${status}), please try to open in webview.`
+      : code;
+  return createPluginError(code, { status, message: message || text, url });
+}
+
+function domainBase(url: string): string {
+  const match = url.match(/^https?:\/\/([^/?#]+)/i);
+  const host = (match ? match[1] : '').toLowerCase().replace(/^www\./, '');
+  if (!host) return '';
+  const parts = host.split('.');
+  if (parts.length > 1) parts.pop();
+  return parts.join('.');
+}
+
+function isChallengeHtml(html: string, site?: string, url?: string): boolean {
+  if (site && url) {
+    const expected = domainBase(site);
+    const actual = domainBase(url);
+    if (expected && actual && expected !== actual) return true;
+  }
+  const title = html.match(/<title[^>]*>([^<]*)<\/title>/i);
+  const text = title ? title[1].trim().toLowerCase() : '';
+  if (!text) return false;
+  return (
+    CHALLENGE_TITLES.some(marker => text.includes(marker)) ||
+    /\bcloudflare\b/i.test(text)
+  );
+}
+
+function isPluginError(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  const code = (error as PluginErrorLike).code;
+  return (
+    typeof code === 'string' &&
+    (Object.values(PLUGIN_ERROR) as string[]).includes(code)
+  );
+}
+
+const PLUGIN_ERROR_MODULE = {
+  PluginError: PLUGIN_ERROR,
+  createPluginError,
+  httpError,
+  isChallengeHtml,
+  assertNoChallenge(
+    html: string,
+    site?: string,
+    url?: string,
+    message?: string,
+  ): void {
+    if (isChallengeHtml(html, site, url)) {
+      throw createPluginError(PLUGIN_ERROR.Captcha, {
+        status: 403,
+        message,
+        url: url || site,
+      });
+    }
+  },
+  isPluginError,
+  NovelStatus: NOVEL_STATUS,
+};
 
 function isUrlAbsolute(url: string): boolean {
   return /^https?:\/\//i.test(url);
@@ -173,12 +288,31 @@ function createRequire(source: SourcePlugin) {
     '@libs/fetch': { fetchApi: createFetchApi(source) },
     '@libs/novelStatus': { NovelStatus: NOVEL_STATUS },
     '@libs/filterInputs': { FilterTypes: FILTER_TYPES },
+    '@libs/pluginError': PLUGIN_ERROR_MODULE,
     '@libs/isAbsoluteUrl': { isUrlAbsolute, default: isUrlAbsolute },
     '@libs/storage': {
-      getString: async () => null,
-      setString: async () => undefined,
-      getBoolean: async () => null,
-      setBoolean: async () => undefined,
+      // Newer bundles read `storage.get()` synchronously during construction.
+      storage: {
+        get: (key: string, fallback?: unknown) =>
+          storageMemory.has(key) ? storageMemory.get(key) : fallback,
+        set: (key: string, value: unknown) => {
+          storageMemory.set(key, value);
+        },
+        remove: (key: string) => {
+          storageMemory.delete(key);
+        },
+      },
+      // Legacy async surface kept for older bundles.
+      getString: async (key: string) =>
+        storageMemory.has(key) ? String(storageMemory.get(key)) : null,
+      setString: async (key: string, value: string) => {
+        storageMemory.set(key, value);
+      },
+      getBoolean: async (key: string) =>
+        storageMemory.has(key) ? Boolean(storageMemory.get(key)) : null,
+      setBoolean: async (key: string, value: boolean) => {
+        storageMemory.set(key, value);
+      },
     },
   };
 
@@ -273,6 +407,7 @@ export function forgetPlugin(sourceId?: string): void {
   if (!sourceId) {
     loaded.clear();
     lastRequest.clear();
+    storageMemory.clear();
     return;
   }
   for (const key of loaded.keys()) {

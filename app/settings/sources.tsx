@@ -161,8 +161,9 @@ export default function SourcesScreen() {
         <Text style={styles.eyebrow}>THE ENGINE ROOM</Text>
         <Text style={styles.pageTitle}>Sources</Text>
         <Text style={styles.subtitle}>
-          Nine curated sources, each checked for a real search, a real book and a
-          real chapter. Gated sites stay listed until a browser check clears them.
+          A curated packet of sources, each checked for a real search, a real book
+          and a real chapter. Gated sites stay listed until a browser check clears
+          them.
         </Text>
       </View>
 

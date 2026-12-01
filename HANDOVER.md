@@ -1,11 +1,11 @@
-# WORD App — Handover
+# WORD App â€” Handover
 
 > Keep this file current. It is the first thing a new session should read.
 > Last updated: 2026-12-01
 
 ## What this repository is
 
-**WORD** — an Android-first novel and fanfiction reader built with Expo SDK 58
+**WORD** â€” an Android-first novel and fanfiction reader built with Expo SDK 58
 (React Native 0.88, React 19.3, Expo Router). This repo is the app. The source
 pack and toolchain live in the separate public repo
 `comicsplug-cmd/word-plugins`.
@@ -39,7 +39,7 @@ Live source reading landed on 2026-12-01. The app now:
 - Loads the WORD pack manifest (schema 2), caches it for 24h in AsyncStorage, and
   keeps the last good copy when GitHub is unreachable.
 - Verifies every downloaded bundle with SHA-256 before evaluating it.
-- Runs the nine curated bundles in a CommonJS `new Function` sandbox with shims.
+- Runs the pack bundles in a CommonJS `new Function` sandbox with shims.
 - Searches a source, opens a book, lists chapters, and reads a chapter in the
   existing reader typography/theme, with a Markdown save to the vault.
 - Classifies raw source labels through the pack taxonomy + crosswalk into one
@@ -56,7 +56,7 @@ New/changed files:
 | `src/services/taxonomy.ts` | taxonomy/crosswalk validation + `mapRaw` |
 | `src/services/sourceEngine.ts` | rate limit, search/novel/chapter, classification |
 | `src/services/vault.ts` | `saveLiveChapter()` Markdown export |
-| `app/settings/sources.tsx` | 9 curated sources with status/verify state |
+| `app/settings/sources.tsx` | curated sources with status/verify state |
 | `app/source/[id].tsx` | per-source live search/browse |
 | `app/source/novel.tsx` | live book details + chapter list |
 | `app/source/read.tsx` | live chapter in reader styling + save |
@@ -76,13 +76,13 @@ Still open for v0.1.1 or later:
 | --- | --- | --- | --- |
 | storyseedling | 12 results | 181 ch | 43.8 KB HTML |
 | novelbin | 50 results | 1421 ch | 8.2 KB HTML (after 3.0.3 patch) |
-| wuxiaworld | query → results | 678 ch | 11.8 KB HTML |
+| wuxiaworld | query â†’ results | 678 ch | 11.8 KB HTML |
 
 ## Plugin runtime findings (verified against the shipped bundles)
 
 Bundles are CommonJS IIFEs ending in `exports.default = new Plugin()`.
 
-Modules the 9 curated bundles require:
+Modules the pack bundles require:
 
 | require | shim |
 | --- | --- |
@@ -93,7 +93,8 @@ Modules the 9 curated bundles require:
 | `@libs/novelStatus` | `{ NovelStatus: { Ongoing, Completed, OnHiatus, Cancelled, Unknown } }` |
 | `@libs/filterInputs` | `{ FilterTypes: { Picker, Text, Switch, CheckBox } }` |
 | `@libs/isAbsoluteUrl` | default function |
-| `@libs/storage` | imported by Royal Road but unused; empty object is enough |
+| `@libs/storage` | `{ storage: { get, set, remove } }` (sync, in-memory) + legacy async helpers |
+| `@libs/pluginError` | `PluginError`, `createPluginError`, `httpError`, `isChallengeHtml`, `assertNoChallenge`, `isPluginError` |
 
 **Critical shim detail:** bundles are compiled with TypeScript's
 `__importDefault` helper, which only unwraps a module when it carries
@@ -111,6 +112,16 @@ registered for the 'node:' URI scheme". Import `cheerio/slim` instead. It uses
 htmlparser2 and bundles cleanly, with identical selector behaviour in the smoke
 tests.
 
+**Storage gotcha:** newer bundles read `storage.get()` synchronously in the
+constructor, so `@libs/storage` must expose `storage.get/set/remove` as well as
+the legacy `getString`/`setString` helpers. The app keeps that store in memory
+for the session.
+
+**PluginError:** NovelFire/Novel Ping/AllNovel require `@libs/pluginError`. The
+shim mirrors the library's codes and turns a challenge page into
+`PluginError.Captcha` ("please open in webview"), which `sourceEngine` maps to
+`needsVerification`.
+
 Evaluation shape:
 
 ```ts
@@ -126,7 +137,7 @@ const plugin = module.exports.default;
 
 ## Source pack facts
 
-9 curated sources (manifest schema 2):
+Curated sources (manifest schema 2; pack 0.2.1 has 12):
 
 | id | status | tier | notes |
 | --- | --- | --- | --- |
@@ -139,6 +150,9 @@ const plugin = module.exports.default;
 | scribblehub | gated | b | needsVerification |
 | asianfanfics | gated | c | needsVerification |
 | inkitt | gated | c | needsVerification |
+| novelfire | gated | b | added in pack 0.2.1 |
+| allnovel | gated | b | added in pack 0.2.1 |
+| novelping | gated | b | added in pack 0.2.1 |
 
 Novel Bin's upstream API renamed `chapter.index` to `chapter.tocIndex`. The
 pack ships a WORD 3.0.3 bundle that accepts both; always probe chapter parsing
