@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Search, X } from 'lucide-react-native';
-import { fonts, palette, radius } from '@/theme';
+import { fonts, radius, useWordStyles, type Palette } from '@/theme';
 
 interface SearchFieldProps {
   value: string;
@@ -17,6 +17,8 @@ export function SearchField({
   autoFocus,
   onSubmit,
 }: SearchFieldProps) {
+  const { palette, styles } = useWordStyles(makeStyles);
+
   return (
     <View style={styles.wrap}>
       <Search size={18} color={palette.inkMuted} strokeWidth={2} />
@@ -45,7 +47,7 @@ export function SearchField({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: Palette) => StyleSheet.create({
   wrap: {
     height: 48,
     flexDirection: 'row',

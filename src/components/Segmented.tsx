@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { fonts, palette, radius } from '@/theme';
+import { fonts, radius, useWordStyles, type Palette } from '@/theme';
 
 interface SegmentedProps<T extends string> {
   value: T;
@@ -12,6 +12,8 @@ export function Segmented<T extends string>({
   options,
   onChange,
 }: SegmentedProps<T>) {
+  const { styles } = useWordStyles(makeStyles);
+
   return (
     <View style={styles.wrap}>
       {options.map(option => {
@@ -36,7 +38,7 @@ export function Segmented<T extends string>({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: Palette) => StyleSheet.create({
   wrap: {
     flexDirection: 'row',
     padding: 4,
@@ -53,7 +55,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   selected: {
-    backgroundColor: palette.ink,
+    backgroundColor: palette.inverseSurface,
   },
   label: {
     fontFamily: fonts.uiSemi,
@@ -61,7 +63,7 @@ const styles = StyleSheet.create({
     color: palette.inkMuted,
   },
   labelSelected: {
-    color: palette.cream,
+    color: palette.onInverseSurface,
   },
   pressed: {
     opacity: 0.75,

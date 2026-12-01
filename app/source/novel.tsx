@@ -21,13 +21,15 @@ import {
 import { Button } from '@/components/Button';
 import { IconButton } from '@/components/IconButton';
 import { openNovel, SourceError, type SourceNovel } from '@/services/sourceEngine';
-import { fonts, palette, radius } from '@/theme';
+import { withAlpha, fonts, radius, useWordStyles, type Palette } from '@/theme';
 
 function firstParam(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
 export default function SourceNovelScreen() {
+  const { palette, styles } = useWordStyles(makeStyles);
+
   const router = useRouter();
   const params = useLocalSearchParams<{
     sourceId?: string | string[];
@@ -216,7 +218,6 @@ export default function SourceNovelScreen() {
           ListHeaderComponent={header ?? undefined}
           initialNumToRender={18}
           windowSize={11}
-          removeClippedSubviews
           renderItem={({ item, index }) => (
             <Pressable
               onPress={() => openChapter(item.path, item.name, index)}
@@ -245,7 +246,7 @@ export default function SourceNovelScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: Palette) => StyleSheet.create({
   safe: {
     flex: 1,
     backgroundColor: palette.paper,
@@ -360,7 +361,7 @@ const styles = StyleSheet.create({
     marginTop: 20,
     padding: 17,
     borderRadius: radius.lg,
-    backgroundColor: 'rgba(255, 253, 248, 0.78)',
+    backgroundColor: withAlpha(palette.card, 0.78),
     borderWidth: 1,
     borderColor: palette.line,
   },

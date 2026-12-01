@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AppState,
   Pressable,
@@ -35,7 +35,8 @@ import { BottomSheet } from '@/components/BottomSheet';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { ProgressBar } from '@/components/ProgressBar';
-import { fonts, palette, radius } from '@/theme';
+import { useBackGuard } from '@/hooks/useBackGuard';
+import { fonts, radius, useScheme, useWordStyles, type Palette } from '@/theme';
 
 function firstParam(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
@@ -62,6 +63,8 @@ function SettingSlider({
   step: number;
   onChange: (value: number) => void;
 }) {
+  const { palette, styles } = useWordStyles(makeStyles);
+
   return (
     <View style={styles.sliderRow}>
       <View style={styles.sliderHeader}>
@@ -84,6 +87,8 @@ function SettingSlider({
 }
 
 export default function ReaderScreen() {
+  const { palette, styles } = useWordStyles(makeStyles);
+
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ id?: string | string[]; chapter?: string | string[] }>();
@@ -101,6 +106,7 @@ export default function ReaderScreen() {
     paragraphSpacing,
     margin,
     themeId,
+    themeAuto,
     customBackground,
     customText,
     justify,
@@ -134,10 +140,15 @@ export default function ReaderScreen() {
   liveRef.current.chapterIndex = chapterIndex;
   liveRef.current.ratio = ratioRef.current;
 
+  const scheme = useScheme();
+  // Until the reader picks a page colour themselves, follow the app's scheme.
+  const activeThemeId =
+    themeAuto && themeId === 'paper' ? (scheme === 'dark' ? 'midnight' : 'paper') : themeId;
+
   const font = readerFont(fontId);
   const theme = useMemo(
-    () => resolveReaderTheme(themeId, customBackground, customText),
-    [themeId, customBackground, customText],
+    () => resolveReaderTheme(activeThemeId, customBackground, customText),
+    [activeThemeId, customBackground, customText],
   );
 
   const chapter = chapters[chapterIndex];
@@ -191,6 +202,16 @@ export default function ReaderScreen() {
       );
     };
   }, [book?.id, setProgress]);
+
+  // Back closes the reading-settings sheet before it ever leaves the chapter.
+  useBackGuard(
+    useCallback(() => {
+      if (!sheetOpen) return false;
+      setSheetOpen(false);
+      return true;
+    }, [sheetOpen]),
+    sheetOpen,
+  );
 
   if (!book || !readable || !chapter) {
     return (
@@ -637,11 +658,11 @@ export default function ReaderScreen() {
           <Text style={styles.sectionTitle}>Page</Text>
           <View style={styles.themeWrap}>
             {READER_THEMES.map(item => {
-              const selected = themeId === item.id;
+              const selected = activeThemeId === item.id;
               return (
                 <Pressable
                   key={item.id}
-                  onPress={() => update({ themeId: item.id })}
+                  onPress={() => update({ themeId: item.id, themeAuto: false })}
                   style={({ pressed }) => [
                     styles.themeOption,
                     selected && styles.themeOptionSelected,
@@ -668,7 +689,7 @@ export default function ReaderScreen() {
               );
             })}
             <Pressable
-              onPress={() => update({ themeId: 'custom' })}
+              onPress={() => update({ themeId: 'custom', themeAuto: false })}
               style={({ pressed }) => [
                 styles.themeOption,
                 themeId === 'custom' && styles.themeOptionSelected,
@@ -763,7 +784,7 @@ export default function ReaderScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: Palette) => StyleSheet.create({
   root: {
     flex: 1,
   },

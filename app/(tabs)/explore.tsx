@@ -33,7 +33,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { GlyphMark } from '@/components/Brand';
 import { SearchField } from '@/components/SearchField';
 import { Segmented } from '@/components/Segmented';
-import { fonts, palette, radius } from '@/theme';
+import { fonts, radius, useWordStyles, type Palette } from '@/theme';
 
 type Kind = 'novels' | 'fanfiction';
 
@@ -63,6 +63,8 @@ function firstParam(value: string | string[] | undefined): string | undefined {
 }
 
 export default function ExploreScreen() {
+  const { palette, styles } = useWordStyles(makeStyles);
+
   const router = useRouter();
   const params = useLocalSearchParams();
   const { width } = useWindowDimensions();
@@ -454,6 +456,8 @@ function FilterGroup({
   label: string;
   children: React.ReactNode;
 }) {
+  const { styles } = useWordStyles(makeStyles);
+
   return (
     <View style={styles.filterGroup}>
       <Text style={styles.filterLabel}>{label}</Text>
@@ -467,7 +471,7 @@ function formatMeta(chapters: number): string | undefined {
   return `${chapters} ch.`;
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: Palette) => StyleSheet.create({
   safe: {
     flex: 1,
     backgroundColor: palette.paper,
@@ -562,8 +566,8 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   controlActive: {
-    backgroundColor: palette.ink,
-    borderColor: palette.ink,
+    backgroundColor: palette.inverseSurface,
+    borderColor: palette.inverseSurface,
   },
   controlText: {
     fontFamily: fonts.uiMedium,
@@ -571,7 +575,7 @@ const styles = StyleSheet.create({
     color: palette.inkSoft,
   },
   controlTextActive: {
-    color: palette.cream,
+    color: palette.onInverseSurface,
   },
   resultRow: {
     flexDirection: 'row',
@@ -630,7 +634,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.uiSemi,
     fontSize: 9,
     letterSpacing: 1.2,
-    color: '#785B29',
+    color: palette.gold,
   },
   fanficTitle: {
     fontFamily: fonts.display,

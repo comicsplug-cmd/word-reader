@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { Book } from '@/data/types';
-import { fonts, palette } from '@/theme';
+import { fonts, useWordStyles, type Palette } from '@/theme';
 
 const GRADIENTS: ReadonlyArray<readonly [string, string]> = [
   ['#6E3A27', '#B8704B'],
@@ -39,6 +39,8 @@ export function BookCover({
   radius = 12,
   showTitle = true,
 }: BookCoverProps) {
+  const { styles } = useWordStyles(makeStyles);
+
   const [failed, setFailed] = useState(false);
   const showImage = Boolean(book.cover) && !failed;
   const colors = GRADIENTS[hash(book.id) % GRADIENTS.length];
@@ -88,7 +90,7 @@ export function BookCover({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: Palette) => StyleSheet.create({
   frame: {
     overflow: 'hidden',
     backgroundColor: palette.paperDeep,

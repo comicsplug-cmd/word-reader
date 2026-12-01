@@ -22,13 +22,15 @@ import { chooseVault, saveLiveChapter } from '@/services/vault';
 import { useSettings } from '@/store/useSettings';
 import { readerFont } from '@/reader/fonts';
 import { resolveReaderTheme } from '@/reader/themes';
-import { fonts, palette } from '@/theme';
+import { fonts, useWordStyles, type Palette } from '@/theme';
 
 function firstParam(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
 export default function SourceReaderScreen() {
+  const { palette, styles } = useWordStyles(makeStyles);
+
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{
@@ -264,7 +266,7 @@ export default function SourceReaderScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: Palette) => StyleSheet.create({
   root: {
     flex: 1,
   },

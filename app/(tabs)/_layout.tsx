@@ -2,13 +2,16 @@ import { StyleSheet } from 'react-native';
 import { Tabs } from 'expo-router';
 import { House, Compass, LibraryBig, User } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { fonts, palette } from '@/theme';
+import { fonts, useWordStyles, type Palette } from '@/theme';
 
 export default function TabLayout() {
+  const { palette, styles } = useWordStyles(makeStyles);
+
   const insets = useSafeAreaInsets();
 
   return (
     <Tabs
+      backBehavior="history"
       screenOptions={{
         headerShown: false,
         sceneStyle: { backgroundColor: palette.paper },
@@ -63,14 +66,14 @@ export default function TabLayout() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: Palette) => StyleSheet.create({
   bar: {
     position: 'absolute',
     left: 16,
     right: 16,
     height: 64,
     borderRadius: 24,
-    backgroundColor: palette.ink,
+    backgroundColor: palette.night,
     borderTopWidth: 0,
     paddingTop: 7,
     paddingBottom: 7,

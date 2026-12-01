@@ -4,7 +4,7 @@ import { ChevronRight } from 'lucide-react-native';
 import type { Book } from '@/data/types';
 import { BookCover } from './BookCover';
 import { ProgressBar } from './ProgressBar';
-import { fonts, palette, radius } from '@/theme';
+import { fonts, radius, useWordStyles, type Palette } from '@/theme';
 
 interface BookListItemProps {
   book: Book;
@@ -23,6 +23,8 @@ export function BookListItem({
   right,
   variant = 'card',
 }: BookListItemProps) {
+  const { palette, styles } = useWordStyles(makeStyles);
+
   return (
     <Pressable
       onPress={onPress}
@@ -58,7 +60,7 @@ export function BookListItem({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: Palette) => StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',

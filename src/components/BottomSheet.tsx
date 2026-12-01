@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { X } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { fonts, palette, radius } from '@/theme';
+import { fonts, radius, useWordStyles, type Palette } from '@/theme';
 
 interface BottomSheetProps {
   visible: boolean;
@@ -28,6 +28,8 @@ export function BottomSheet({
   children,
   scroll = true,
 }: BottomSheetProps) {
+  const { palette, styles } = useWordStyles(makeStyles);
+
   const insets = useSafeAreaInsets();
 
   return (
@@ -81,7 +83,7 @@ export function BottomSheet({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: Palette) => StyleSheet.create({
   root: {
     flex: 1,
     justifyContent: 'flex-end',

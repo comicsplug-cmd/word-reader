@@ -10,6 +10,7 @@ import {
   Feather,
   Flame,
   FolderOpen,
+  Moon,
 } from 'lucide-react-native';
 import { getBook, sameGenre } from '@/data/catalog';
 import { useLibrary, readingStreak, weekActivity } from '@/store/useLibrary';
@@ -17,7 +18,8 @@ import { useSettings } from '@/store/useSettings';
 import { loadSourceCache } from '@/services/sources';
 import { GlyphMark } from '@/components/Brand';
 import { SectionHeader } from '@/components/SectionHeader';
-import { fonts, palette, radius } from '@/theme';
+import { Segmented } from '@/components/Segmented';
+import { fonts, radius, useAppearance, useWordStyles, type Palette } from '@/theme';
 
 function Stat({
   value,
@@ -28,6 +30,8 @@ function Stat({
   label: string;
   accent?: boolean;
 }) {
+  const { styles } = useWordStyles(makeStyles);
+
   return (
     <View style={[styles.stat, accent && styles.statAccent]}>
       <Text style={[styles.statValue, accent && styles.statValueAccent]}>{value}</Text>
@@ -49,6 +53,8 @@ function SettingsRow({
   onPress: () => void;
   last?: boolean;
 }) {
+  const { palette, styles } = useWordStyles(makeStyles);
+
   return (
     <Pressable
       onPress={onPress}
@@ -69,6 +75,9 @@ function SettingsRow({
 }
 
 export default function ProfileScreen() {
+  const { palette, styles } = useWordStyles(makeStyles);
+  const { mode, setMode } = useAppearance();
+
   const router = useRouter();
   const progress = useLibrary(state => state.progress);
   const finished = useLibrary(state => state.finished);
@@ -141,6 +150,12 @@ export default function ProfileScreen() {
   }, [progress, finished, saved]);
 
   const maxSeconds = Math.max(...week.map(day => day.seconds), 600);
+  const appearanceMeta =
+    mode === 'system'
+      ? 'Follows your phone’s light or dark setting'
+      : mode === 'dark'
+        ? 'Always dark, never a bright screen'
+        : 'Always light';
   const fontLabel: Record<string, string> = {
     'eb-garamond': 'EB Garamond',
     literata: 'Literata',
@@ -270,6 +285,26 @@ export default function ProfileScreen() {
         <View style={styles.settingsSection}>
           <SectionHeader title="Settings" eyebrow="THE QUIET CONTROLS" />
           <View style={styles.settingsCard}>
+            <View style={styles.appearanceBlock}>
+              <View style={styles.appearanceHead}>
+                <View style={styles.settingsIcon}>
+                  <Moon size={17} color={palette.emberDeep} />
+                </View>
+                <View style={styles.settingsCopy}>
+                  <Text style={styles.settingsLabel}>Appearance</Text>
+                  <Text style={styles.settingsMeta}>{appearanceMeta}</Text>
+                </View>
+              </View>
+              <Segmented
+                value={mode}
+                onChange={setMode}
+                options={[
+                  { value: 'system', label: 'Auto' },
+                  { value: 'light', label: 'Light' },
+                  { value: 'dark', label: 'Dark' },
+                ]}
+              />
+            </View>
             <SettingsRow
               icon={<Compass size={17} color={palette.emberDeep} />}
               label="Sources & plugins"
@@ -300,7 +335,7 @@ export default function ProfileScreen() {
             <SettingsRow
               icon={<Feather size={17} color={palette.emberDeep} />}
               label="About WORD"
-              meta="0.1.0 · No account, no tracking"
+              meta="0.2.0 · No account, no tracking"
               onPress={() => router.push('/settings/about')}
               last
             />
@@ -315,7 +350,7 @@ export default function ProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: Palette) => StyleSheet.create({
   safe: {
     flex: 1,
     backgroundColor: palette.paper,
@@ -533,6 +568,19 @@ const styles = StyleSheet.create({
   settingsDivider: {
     borderBottomWidth: 1,
     borderBottomColor: palette.line,
+  },
+  appearanceBlock: {
+    paddingHorizontal: 15,
+    paddingTop: 14,
+    paddingBottom: 13,
+    gap: 11,
+    borderBottomWidth: 1,
+    borderBottomColor: palette.line,
+  },
+  appearanceHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
   },
   settingsIcon: {
     width: 34,

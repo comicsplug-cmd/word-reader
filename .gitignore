@@ -37,6 +37,10 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
+# stray tsc output emitted next to sources
+src/**/*.js
+src/**/*.js.map
+
 # generated native folders
 /ios
 /android

@@ -39,9 +39,11 @@ import { BottomSheet } from '@/components/BottomSheet';
 import { Button } from '@/components/Button';
 import { IconButton } from '@/components/IconButton';
 import { SearchField } from '@/components/SearchField';
-import { fonts, palette, radius } from '@/theme';
+import { fonts, radius, useWordStyles, type Palette } from '@/theme';
 
 function SourceIcon({ plugin }: { plugin: SourcePlugin }) {
+  const { styles } = useWordStyles(makeStyles);
+
   const [failed, setFailed] = useState(false);
   if (!plugin.iconUrl || failed) {
     return (
@@ -63,7 +65,7 @@ function SourceIcon({ plugin }: { plugin: SourcePlugin }) {
   );
 }
 
-function statusTone(status: SourcePlugin['status']): string {
+function statusTone(status: SourcePlugin['status'], palette: Palette): string {
   switch (status) {
     case 'ready':
       return palette.moss;
@@ -80,6 +82,8 @@ function statusTone(status: SourcePlugin['status']): string {
 }
 
 export default function SourcesScreen() {
+  const { palette, styles } = useWordStyles(makeStyles);
+
   const router = useRouter();
   const [cache, setCache] = useState<SourceCache | null>(null);
   const [loading, setLoading] = useState(true);
@@ -333,11 +337,11 @@ export default function SourcesScreen() {
                 {hostFor(item.site)} · v{item.version}
               </Text>
             </View>
-            <View style={[styles.statusPill, { borderColor: statusTone(item.status) }]}>
+            <View style={[styles.statusPill, { borderColor: statusTone(item.status, palette) }]}>
               <View
-                style={[styles.statusInlineDot, { backgroundColor: statusTone(item.status) }]}
+                style={[styles.statusInlineDot, { backgroundColor: statusTone(item.status, palette) }]}
               />
-              <Text style={[styles.statusPillText, { color: statusTone(item.status) }]}>
+              <Text style={[styles.statusPillText, { color: statusTone(item.status, palette) }]}>
                 {statusLabel(item)}
               </Text>
             </View>
@@ -437,7 +441,7 @@ export default function SourcesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: Palette) => StyleSheet.create({
   safe: {
     flex: 1,
     backgroundColor: palette.paper,
@@ -596,7 +600,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
     padding: 12,
     borderRadius: radius.md,
-    backgroundColor: '#F6E3DE',
+    backgroundColor: palette.emberSoft,
     borderWidth: 1,
     borderColor: 'rgba(166, 58, 44, 0.2)',
   },
@@ -656,8 +660,8 @@ const styles = StyleSheet.create({
     gap: 0,
   },
   filterButtonActive: {
-    backgroundColor: palette.ink,
-    borderColor: palette.ink,
+    backgroundColor: palette.inverseSurface,
+    borderColor: palette.inverseSurface,
   },
   filterText: {
     fontFamily: fonts.uiSemi,

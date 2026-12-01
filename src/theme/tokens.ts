@@ -1,31 +1,5 @@
 import { Platform } from 'react-native';
 
-export const palette = {
-  paper: '#F7F2E9',
-  paperDeep: '#EFE6D7',
-  card: '#FFFDF8',
-  cardMuted: '#FAF5EC',
-  ink: '#211B16',
-  inkSoft: '#574C40',
-  inkMuted: '#8D8070',
-  inkFaint: '#B4A999',
-  line: 'rgba(33, 27, 22, 0.10)',
-  lineStrong: 'rgba(33, 27, 22, 0.18)',
-  ember: '#B84A2B',
-  emberDeep: '#8F341D',
-  emberSoft: '#F4DED3',
-  emberMist: '#FBEDE6',
-  moss: '#5D6A50',
-  mossSoft: '#E5E8DB',
-  gold: '#B4853F',
-  goldSoft: '#F2E7CF',
-  night: '#15110D',
-  nightSoft: '#211A14',
-  cream: '#FFF7EA',
-  white: '#FFFFFF',
-  danger: '#A63A2C',
-} as const;
-
 export const space = {
   xs: 4,
   sm: 8,

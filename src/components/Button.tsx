@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
-import { fonts, palette, radius } from '@/theme';
+import { fonts, radius, useWordStyles, type Palette } from '@/theme';
 
 type Variant = 'primary' | 'secondary' | 'soft' | 'ghost';
 
@@ -21,10 +21,14 @@ export function Button({
   fullWidth = false,
   disabled = false,
 }: ButtonProps) {
+  const { palette, styles } = useWordStyles(makeStyles);
+
   const textColor =
-    variant === 'primary' || variant === 'secondary'
-      ? palette.cream
-      : palette.ink;
+    variant === 'primary'
+      ? palette.onAccent
+      : variant === 'secondary'
+        ? palette.onInverseSurface
+        : palette.ink;
 
   return (
     <Pressable
@@ -47,7 +51,7 @@ export function Button({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: Palette) => StyleSheet.create({
   base: {
     height: 50,
     paddingHorizontal: 22,
@@ -64,7 +68,7 @@ const styles = StyleSheet.create({
     backgroundColor: palette.ember,
   },
   secondary: {
-    backgroundColor: palette.ink,
+    backgroundColor: palette.inverseSurface,
   },
   soft: {
     backgroundColor: palette.card,

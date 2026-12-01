@@ -25,13 +25,15 @@ import {
   SourceError,
 } from '@/services/sourceEngine';
 import { hostFor, statusLabel, type SourcePlugin } from '@/services/sources';
-import { fonts, palette, radius } from '@/theme';
+import { fonts, radius, useWordStyles, type Palette } from '@/theme';
 
 function firstParam(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
 function ResultCover({ name, cover }: { name: string; cover?: string }) {
+  const { styles } = useWordStyles(makeStyles);
+
   const [failed, setFailed] = useState(false);
   if (!cover || failed) {
     return (
@@ -52,6 +54,8 @@ function ResultCover({ name, cover }: { name: string; cover?: string }) {
 }
 
 export default function SourceBrowseScreen() {
+  const { palette, styles } = useWordStyles(makeStyles);
+
   const router = useRouter();
   const params = useLocalSearchParams<{ id?: string | string[] }>();
   const id = firstParam(params.id);
@@ -185,9 +189,9 @@ export default function SourceBrowseScreen() {
             style={({ pressed }) => [styles.searchButton, pressed && styles.pressed]}
           >
             {loading ? (
-              <ActivityIndicator size="small" color={palette.cream} />
+              <ActivityIndicator size="small" color={palette.onInverseSurface} />
             ) : (
-              <SearchIcon size={16} color={palette.cream} />
+              <SearchIcon size={16} color={palette.onInverseSurface} />
             )}
           </Pressable>
         </View>
@@ -220,7 +224,7 @@ export default function SourceBrowseScreen() {
         ) : null}
       </View>
     ),
-    [error, goBack, loading, needsVerification, query, results.length, run, source],
+    [error, goBack, loading, needsVerification, palette, query, results.length, run, source, styles],
   );
 
   return (
@@ -294,7 +298,7 @@ export default function SourceBrowseScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: Palette) => StyleSheet.create({
   safe: {
     flex: 1,
     backgroundColor: palette.paper,
@@ -383,7 +387,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: palette.ink,
+    backgroundColor: palette.inverseSurface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -392,7 +396,7 @@ const styles = StyleSheet.create({
     marginTop: 14,
     padding: 14,
     borderRadius: radius.md,
-    backgroundColor: '#F6E3DE',
+    backgroundColor: palette.emberSoft,
     borderWidth: 1,
     borderColor: 'rgba(166, 58, 44, 0.2)',
     gap: 5,

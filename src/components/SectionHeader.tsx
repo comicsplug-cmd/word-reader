@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ArrowRight } from 'lucide-react-native';
-import { fonts, palette } from '@/theme';
+import { fonts, useWordStyles, type Palette } from '@/theme';
 
 interface SectionHeaderProps {
   title: string;
@@ -20,6 +20,8 @@ export function SectionHeader({
   onAction,
   right,
 }: SectionHeaderProps) {
+  const { palette, styles } = useWordStyles(makeStyles);
+
   return (
     <View style={styles.wrap}>
       <View style={styles.textBlock}>
@@ -42,7 +44,7 @@ export function SectionHeader({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: Palette) => StyleSheet.create({
   wrap: {
     paddingHorizontal: 20,
     marginBottom: 14,

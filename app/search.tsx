@@ -10,11 +10,13 @@ import { Chip } from '@/components/Chip';
 import { EmptyState } from '@/components/EmptyState';
 import { IconButton } from '@/components/IconButton';
 import { SearchField } from '@/components/SearchField';
-import { fonts, palette } from '@/theme';
+import { fonts, useWordStyles, type Palette } from '@/theme';
 
 const SUGGESTIONS = ['Fantasy', 'Romance', 'Mystery', 'Completed', 'Cultivation'];
 
 export default function SearchScreen() {
+  const { palette, styles } = useWordStyles(makeStyles);
+
   const router = useRouter();
   const [query, setQuery] = useState('');
   const [recent, setRecent] = useState<string[]>([]);
@@ -163,7 +165,7 @@ export default function SearchScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: Palette) => StyleSheet.create({
   safe: {
     flex: 1,
     backgroundColor: palette.paper,

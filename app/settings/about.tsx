@@ -12,7 +12,7 @@ import {
 } from 'lucide-react-native';
 import { GlyphMark, Wordmark } from '@/components/Brand';
 import { IconButton } from '@/components/IconButton';
-import { fonts, palette, radius } from '@/theme';
+import { fonts, radius, useWordStyles, type Palette } from '@/theme';
 
 const CREDITS = [
   {
@@ -72,6 +72,8 @@ const PRINCIPLES = [
 ];
 
 export default function AboutScreen() {
+  const { palette, styles } = useWordStyles(makeStyles);
+
   const router = useRouter();
 
   return (
@@ -98,7 +100,7 @@ export default function AboutScreen() {
             A reader that keeps the words, not the attention.
           </Text>
           <View style={styles.versionPill}>
-            <Text style={styles.versionText}>VERSION 0.1.0 · ANDROID FIRST</Text>
+            <Text style={styles.versionText}>VERSION 0.2.0 · ANDROID FIRST</Text>
           </View>
         </View>
 
@@ -189,7 +191,7 @@ export default function AboutScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: Palette) => StyleSheet.create({
   safe: {
     flex: 1,
     backgroundColor: palette.paper,

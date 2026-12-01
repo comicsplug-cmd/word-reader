@@ -1,8 +1,10 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { Link } from 'expo-router';
-import { fonts, palette } from '@/theme';
+import { fonts, useWordStyles, type Palette } from '@/theme';
 
 export default function NotFound() {
+  const { styles } = useWordStyles(makeStyles);
+
   return (
     <View style={styles.wrap}>
       <Text style={styles.title}>This page is blank.</Text>
@@ -14,7 +16,7 @@ export default function NotFound() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: Palette) => StyleSheet.create({
   wrap: {
     flex: 1,
     backgroundColor: palette.paper,

@@ -28,9 +28,11 @@ import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { IconButton } from '@/components/IconButton';
 import { SectionHeader } from '@/components/SectionHeader';
-import { fonts, palette, radius } from '@/theme';
+import { fonts, radius, useWordStyles, type Palette } from '@/theme';
 
 export default function VaultScreen() {
+  const { palette, styles } = useWordStyles(makeStyles);
+
   const router = useRouter();
   const vaultUri = useSettings(state => state.vaultUri);
   const vaultName = useSettings(state => state.vaultName);
@@ -281,7 +283,7 @@ export default function VaultScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: Palette) => StyleSheet.create({
   safe: {
     flex: 1,
     backgroundColor: palette.paper,
@@ -403,7 +405,7 @@ const styles = StyleSheet.create({
   heroButtonText: {
     fontFamily: fonts.uiSemi,
     fontSize: 11.5,
-    color: palette.ink,
+    color: palette.inkOnCream,
   },
   success: {
     flexDirection: 'row',
@@ -425,7 +427,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
     padding: 12,
     borderRadius: 12,
-    backgroundColor: '#F6E3DE',
+    backgroundColor: palette.emberSoft,
   },
   errorText: {
     fontFamily: fonts.ui,

@@ -37,7 +37,7 @@ import { BookCover } from '@/components/BookCover';
 import { Button } from '@/components/Button';
 import { IconButton } from '@/components/IconButton';
 import { SectionHeader } from '@/components/SectionHeader';
-import { fonts, palette, radius } from '@/theme';
+import { withAlpha, fonts, radius, useWordStyles, type Palette } from '@/theme';
 
 interface DownloadState {
   status: 'idle' | 'working' | 'done' | 'error';
@@ -49,6 +49,8 @@ interface DownloadState {
 const IDLE: DownloadState = { status: 'idle', done: 0, total: 0 };
 
 export default function BookScreen() {
+  const { palette, styles } = useWordStyles(makeStyles);
+
   const router = useRouter();
   const params = useLocalSearchParams<{ id?: string | string[] }>();
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
@@ -435,7 +437,7 @@ export default function BookScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: Palette) => StyleSheet.create({
   safe: {
     flex: 1,
     backgroundColor: 'transparent',
@@ -520,7 +522,7 @@ const styles = StyleSheet.create({
     height: 25,
     paddingHorizontal: 9,
     borderRadius: radius.pill,
-    backgroundColor: 'rgba(255, 253, 248, 0.7)',
+    backgroundColor: withAlpha(palette.card, 0.7),
     borderWidth: 1,
     borderColor: palette.line,
     marginTop: 11,
@@ -558,7 +560,7 @@ const styles = StyleSheet.create({
     gap: 9,
   },
   downloadBannerError: {
-    backgroundColor: '#F6E3DE',
+    backgroundColor: palette.emberSoft,
   },
   downloadText: {
     flex: 1,
@@ -575,7 +577,7 @@ const styles = StyleSheet.create({
     marginTop: 22,
     padding: 18,
     borderRadius: radius.lg,
-    backgroundColor: 'rgba(255, 253, 248, 0.76)',
+    backgroundColor: withAlpha(palette.card, 0.76),
     borderWidth: 1,
     borderColor: palette.line,
   },
@@ -618,7 +620,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: palette.line,
-    backgroundColor: 'rgba(255, 253, 248, 0.5)',
+    backgroundColor: withAlpha(palette.card, 0.5),
     gap: 10,
   },
   detailItem: {
@@ -646,7 +648,7 @@ const styles = StyleSheet.create({
   pairingCard: {
     padding: 20,
     borderRadius: radius.lg,
-    backgroundColor: 'rgba(255, 253, 248, 0.8)',
+    backgroundColor: withAlpha(palette.card, 0.8),
     borderWidth: 1,
     borderColor: palette.line,
   },
@@ -711,7 +713,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: palette.line,
-    backgroundColor: 'rgba(255, 253, 248, 0.72)',
+    backgroundColor: withAlpha(palette.card, 0.72),
   },
   chapterRowCurrent: {
     borderColor: 'rgba(184, 74, 43, 0.35)',

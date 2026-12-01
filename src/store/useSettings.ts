@@ -9,6 +9,8 @@ export type ReaderFontId =
   | 'source-serif'
   | 'atkinson';
 
+export type AppearanceMode = 'system' | 'light' | 'dark';
+
 export type ReaderThemeId =
   | 'paper'
   | 'sepia'
@@ -32,14 +34,17 @@ interface SettingsState {
   paragraphSpacing: number;
   margin: number;
   themeId: ReaderThemeId;
+  themeAuto: boolean;
   customBackground: string;
   customText: string;
   justify: boolean;
   vaultUri: string | null;
   vaultName: string | null;
   downloads: Record<string, VaultDownload>;
+  appearance: AppearanceMode;
   setReader: (patch: Partial<ReaderSettingsPatch>) => void;
   resetReader: () => void;
+  setAppearance: (mode: AppearanceMode) => void;
   setVault: (uri: string | null, name: string | null) => void;
   recordDownload: (bookId: string, chapters: number, folderName: string) => void;
 }
@@ -52,6 +57,7 @@ export interface ReaderSettingsPatch {
   paragraphSpacing: number;
   margin: number;
   themeId: ReaderThemeId;
+  themeAuto: boolean;
   customBackground: string;
   customText: string;
   justify: boolean;
@@ -65,6 +71,7 @@ const DEFAULTS: ReaderSettingsPatch = {
   paragraphSpacing: 18,
   margin: 26,
   themeId: 'paper',
+  themeAuto: true,
   customBackground: '#F7F2E9',
   customText: '#211B16',
   justify: false,
@@ -74,6 +81,7 @@ export const useSettings = create<SettingsState>()(
   persist(
     set => ({
       ...DEFAULTS,
+      appearance: 'system',
       vaultUri: null,
       vaultName: null,
       downloads: {},
@@ -81,6 +89,8 @@ export const useSettings = create<SettingsState>()(
       setReader: patch => set(patch),
 
       resetReader: () => set(DEFAULTS),
+
+      setAppearance: mode => set({ appearance: mode }),
 
       setVault: (uri, name) => set({ vaultUri: uri, vaultName: name }),
 

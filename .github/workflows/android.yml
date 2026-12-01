@@ -49,6 +49,29 @@ jobs:
               -dname "CN=Android Debug,O=Android,C=US"
           fi
 
+      - name: Configure release signing
+        env:
+          WORD_KEYSTORE_BASE64: ${{ secrets.WORD_KEYSTORE_BASE64 }}
+          WORD_KEYSTORE_PASSWORD: ${{ secrets.WORD_KEYSTORE_PASSWORD }}
+          WORD_KEY_ALIAS: ${{ secrets.WORD_KEY_ALIAS }}
+          WORD_KEY_PASSWORD: ${{ secrets.WORD_KEY_PASSWORD }}
+        run: |
+          if [ -n "$WORD_KEYSTORE_BASE64" ]; then
+            printf '%s' "$WORD_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/word-release.keystore"
+            {
+              echo "WORD_KEYSTORE_PATH=$RUNNER_TEMP/word-release.keystore"
+              echo "WORD_KEYSTORE_PASSWORD=$WORD_KEYSTORE_PASSWORD"
+              echo "WORD_KEY_ALIAS=${WORD_KEY_ALIAS:-word}"
+              echo "WORD_KEY_PASSWORD=${WORD_KEY_PASSWORD:-$WORD_KEYSTORE_PASSWORD}"
+            } >> "$GITHUB_ENV"
+            echo "Signing with the release keystore."
+          else
+            echo "::warning::No WORD_KEYSTORE_BASE64 secret; this APK will be debug-signed."
+          fi
+
+      - name: Patch Android signing config
+        run: node scripts/patch-android-signing.mjs
+
       - name: Build release APK
         working-directory: android
         env:
@@ -60,6 +83,13 @@ jobs:
             -Pandroid.enableMinifyInReleaseBuilds=false \
             -Pandroid.enableShrinkResourcesInReleaseBuilds=false \
             --no-daemon --console=plain
+
+      - name: Verify APK signature
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs "$APK"
+          "$BT/aapt2" dump badging "$APK" | head -5
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

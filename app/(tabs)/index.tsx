@@ -33,7 +33,7 @@ import { IconButton } from '@/components/IconButton';
 import { ProgressBar } from '@/components/ProgressBar';
 import { SectionHeader } from '@/components/SectionHeader';
 import { Shelf } from '@/components/Shelf';
-import { fonts, palette, radius, softShadow } from '@/theme';
+import { fonts, radius, softShadow, useWordStyles, type Palette } from '@/theme';
 
 function greeting(): string {
   const hour = new Date().getHours();
@@ -44,6 +44,8 @@ function greeting(): string {
 }
 
 export default function HomeScreen() {
+  const { palette, styles } = useWordStyles(makeStyles);
+
   const router = useRouter();
   const progress = useLibrary(state => state.progress);
   const saved = useLibrary(state => state.saved);
@@ -238,7 +240,7 @@ export default function HomeScreen() {
                 {HERO_BOOK.description}
               </Text>
               <View style={styles.heroCta}>
-                <BookOpen size={15} color={palette.ink} strokeWidth={2.2} />
+                <BookOpen size={15} color={palette.inkOnCream} strokeWidth={2.2} />
                 <Text style={styles.heroCtaText}>Start reading</Text>
               </View>
             </View>
@@ -333,7 +335,7 @@ export default function HomeScreen() {
                   <Text style={styles.fanficTagText}>Asianfanfics</Text>
                 </View>
                 <View style={styles.fanficArrow}>
-                  <ArrowRight size={16} color={palette.ink} />
+                  <ArrowRight size={16} color={palette.inkOnCream} />
                 </View>
               </View>
             </Pressable>
@@ -354,7 +356,7 @@ export default function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: Palette) => StyleSheet.create({
   safe: {
     flex: 1,
     backgroundColor: palette.paper,
@@ -521,7 +523,7 @@ const styles = StyleSheet.create({
   heroCtaText: {
     fontFamily: fonts.uiSemi,
     fontSize: 13,
-    color: palette.ink,
+    color: palette.inkOnCream,
   },
   heroCover: {
     transform: [{ rotate: '2.5deg' }],

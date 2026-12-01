@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text } from 'react-native';
 import { Check } from 'lucide-react-native';
-import { fonts, palette, radius } from '@/theme';
+import { fonts, radius, useWordStyles, type Palette } from '@/theme';
 
 interface ChipProps {
   label: string;
@@ -20,6 +20,11 @@ export function Chip({
   icon,
   tone = 'default',
 }: ChipProps) {
+  const { palette, styles } = useWordStyles(makeStyles);
+
+  const selectedLabel = tone === 'ember' ? styles.labelOnEmber : styles.labelSelected;
+  const checkColor = tone === 'ember' ? palette.onAccent : palette.onInverseSurface;
+
   return (
     <Pressable
       onPress={onPress}
@@ -31,16 +36,16 @@ export function Chip({
       ]}
     >
       {icon}
-      {selected ? <Check size={12} color={palette.cream} strokeWidth={3} /> : null}
-      <Text style={[styles.label, selected && styles.labelSelected]}>{label}</Text>
+      {selected ? <Check size={12} color={checkColor} strokeWidth={3} /> : null}
+      <Text style={[styles.label, selected && selectedLabel]}>{label}</Text>
       {typeof count === 'number' ? (
-        <Text style={[styles.count, selected && styles.labelSelected]}>{count}</Text>
+        <Text style={[styles.count, selected && selectedLabel]}>{count}</Text>
       ) : null}
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: Palette) => StyleSheet.create({
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -53,8 +58,8 @@ const styles = StyleSheet.create({
     backgroundColor: palette.card,
   },
   selected: {
-    backgroundColor: palette.ink,
-    borderColor: palette.ink,
+    backgroundColor: palette.inverseSurface,
+    borderColor: palette.inverseSurface,
   },
   selectedEmber: {
     backgroundColor: palette.ember,
@@ -66,7 +71,10 @@ const styles = StyleSheet.create({
     color: palette.inkSoft,
   },
   labelSelected: {
-    color: palette.cream,
+    color: palette.onInverseSurface,
+  },
+  labelOnEmber: {
+    color: palette.onAccent,
   },
   count: {
     fontFamily: fonts.ui,

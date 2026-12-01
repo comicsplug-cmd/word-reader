@@ -4,7 +4,7 @@ import type { Book } from '@/data/types';
 import { formatRating } from '@/data/catalog';
 import { BookCover } from './BookCover';
 import { ProgressBar } from './ProgressBar';
-import { fonts, palette } from '@/theme';
+import { fonts, useWordStyles, type Palette } from '@/theme';
 
 interface BookCardProps {
   book: Book;
@@ -21,6 +21,8 @@ export function BookCard({
   width = 120,
   meta,
 }: BookCardProps) {
+  const { palette, styles } = useWordStyles(makeStyles);
+
   const coverHeight = width * 1.44;
   return (
     <Pressable
@@ -61,7 +63,7 @@ export function BookCard({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: Palette) => StyleSheet.create({
   card: {
     gap: 8,
   },

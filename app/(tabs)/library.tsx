@@ -11,11 +11,13 @@ import { BookListItem } from '@/components/BookListItem';
 import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { Segmented } from '@/components/Segmented';
-import { fonts, palette, radius } from '@/theme';
+import { fonts, radius, useWordStyles, type Palette } from '@/theme';
 
 type Tab = 'reading' | 'saved' | 'finished';
 
 export default function LibraryScreen() {
+  const { palette, styles } = useWordStyles(makeStyles);
+
   const router = useRouter();
   const [tab, setTab] = useState<Tab>('reading');
   const progress = useLibrary(state => state.progress);
@@ -274,7 +276,7 @@ export default function LibraryScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: Palette) => StyleSheet.create({
   safe: {
     flex: 1,
     backgroundColor: palette.paper,
@@ -409,7 +411,7 @@ const styles = StyleSheet.create({
   vaultButtonText: {
     fontFamily: fonts.uiSemi,
     fontSize: 12,
-    color: palette.ink,
+    color: palette.inkOnCream,
   },
   footer: {
     fontFamily: fonts.ui,

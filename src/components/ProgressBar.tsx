@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import { palette } from '@/theme';
+import { useWordStyles, type Palette } from '@/theme';
 
 interface ProgressBarProps {
   value: number;
@@ -8,32 +8,30 @@ interface ProgressBarProps {
   track?: string;
 }
 
-export function ProgressBar({
-  value,
-  height = 4,
-  color = palette.ember,
-  track = 'rgba(33, 27, 22, 0.12)',
-}: ProgressBarProps) {
+export function ProgressBar({ value, height = 4, color, track }: ProgressBarProps) {
+  const { palette, styles } = useWordStyles(makeStyles);
+
   const clamped = Math.max(0, Math.min(1, value));
+  const fillColor = color ?? palette.ember;
+  const trackColor = track ?? palette.lineStrong;
+
   return (
-    <View style={[styles.track, { height, backgroundColor: track }]}>
+    <View style={[styles.track, { height, backgroundColor: trackColor }]}>
       <View
-        style={[
-          styles.fill,
-          { width: `${clamped * 100}%`, backgroundColor: color, height },
-        ]}
+        style={[styles.fill, { width: `${clamped * 100}%`, backgroundColor: fillColor, height }]}
       />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  track: {
-    width: '100%',
-    overflow: 'hidden',
-    borderRadius: 999,
-  },
-  fill: {
-    borderRadius: 999,
-  },
-});
+const makeStyles = (palette: Palette) =>
+  StyleSheet.create({
+    track: {
+      width: '100%',
+      overflow: 'hidden',
+      borderRadius: 999,
+    },
+    fill: {
+      borderRadius: 999,
+    },
+  });

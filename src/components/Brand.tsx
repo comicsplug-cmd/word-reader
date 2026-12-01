@@ -1,5 +1,5 @@
 import { Platform, StyleSheet, Text, View } from 'react-native';
-import { palette, fonts } from '@/theme';
+import { fonts, useWordStyles, type Palette } from '@/theme';
 
 interface WordmarkProps {
   size?: 'sm' | 'md' | 'lg';
@@ -18,6 +18,8 @@ export function Wordmark({
   showName = true,
   tone = 'ink',
 }: WordmarkProps) {
+  const { palette, styles } = useWordStyles(makeStyles);
+
   const tile = sizes[size];
   return (
     <View style={styles.row}>
@@ -63,6 +65,8 @@ export function Wordmark({
 }
 
 export function GlyphMark({ size = 72 }: { size?: number }) {
+  const { palette, styles } = useWordStyles(makeStyles);
+
   return (
     <View
       style={[
@@ -74,14 +78,14 @@ export function GlyphMark({ size = 72 }: { size?: number }) {
         },
       ]}
     >
-      <Text style={[styles.glyph, { fontSize: size * 0.52, color: palette.cream }]}>
+      <Text style={[styles.glyph, { fontSize: size * 0.52, color: palette.onInverseSurface }]}>
         言
       </Text>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: Palette) => StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -106,7 +110,7 @@ const styles = StyleSheet.create({
     letterSpacing: 2.2,
   },
   glyphTile: {
-    backgroundColor: palette.ink,
+    backgroundColor: palette.inverseSurface,
     alignItems: 'center',
     justifyContent: 'center',
   },

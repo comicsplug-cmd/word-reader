@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
-import { palette } from '@/theme';
+import { withAlpha, useWordStyles, type Palette } from '@/theme';
 
 interface IconButtonProps {
   icon: ReactNode;
@@ -17,6 +17,8 @@ export function IconButton({
   variant = 'card',
   size = 42,
 }: IconButtonProps) {
+  const { styles } = useWordStyles(makeStyles);
+
   return (
     <Pressable
       onPress={onPress}
@@ -36,18 +38,18 @@ export function IconButton({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: Palette) => StyleSheet.create({
   base: {
     alignItems: 'center',
     justifyContent: 'center',
   },
   card: {
-    backgroundColor: 'rgba(255, 253, 248, 0.86)',
+    backgroundColor: withAlpha(palette.card, 0.86),
     borderWidth: 1,
     borderColor: palette.line,
   },
   ink: {
-    backgroundColor: palette.ink,
+    backgroundColor: palette.inverseSurface,
   },
   pressed: {
     opacity: 0.6,

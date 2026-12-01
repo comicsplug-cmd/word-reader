@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { GlyphMark } from './Brand';
-import { fonts, palette } from '@/theme';
+import { fonts, useWordStyles, type Palette } from '@/theme';
 
 interface EmptyStateProps {
   title: string;
@@ -11,6 +11,8 @@ interface EmptyStateProps {
 }
 
 export function EmptyState({ title, description, action, compact }: EmptyStateProps) {
+  const { styles } = useWordStyles(makeStyles);
+
   return (
     <View style={[styles.wrap, compact && styles.compact]}>
       <GlyphMark size={compact ? 42 : 58} />
@@ -21,7 +23,7 @@ export function EmptyState({ title, description, action, compact }: EmptyStatePr
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (palette: Palette) => StyleSheet.create({
   wrap: {
     alignItems: 'center',
     paddingVertical: 34,
