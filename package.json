@@ -61,7 +61,10 @@
     "typecheck": "tsc --noEmit",
     "catalog": "node scripts/build-catalog.mjs",
     "classics": "node scripts/build-classics.mjs",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "version:check": "node scripts/version.mjs --check",
+    "version:bump": "node scripts/version.mjs",
+    "android:sign": "node scripts/patch-android-signing.mjs"
   },
   "private": true
 }

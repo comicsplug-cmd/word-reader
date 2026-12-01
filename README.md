@@ -41,6 +41,22 @@ Gated-source verification needs `react-native-webview` (not installed, so those 
 2. Open it on the phone and allow installs from that app.
 3. If prompted by Play Protect, tap **More details → Install anyway**.
 
+## Versioning
+
+WORD follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and
+[Keep a Changelog](https://keepachangelog.com/). Every released version is a
+commit on `master` tagged `vX.Y.Z`, and the tag always matches
+`expo.version` in `app.json`.
+
+```bash
+npm run version:bump 0.3.0   # updates app.json, package.json and CHANGELOG.md
+npm run version:check        # what CI runs before every build
+```
+
+`android.versionCode` increases by one on every release even when the version
+name stays put, so Android always accepts the upgrade. The full history lives in
+[CHANGELOG.md](CHANGELOG.md).
+
 ## Development
 
 Requirements: Node 22+, JDK 21, Android SDK 36+ / build-tools 36+, NDK `27.1.12297006`, CMake `3.22.1`.

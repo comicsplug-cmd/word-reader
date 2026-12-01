@@ -256,6 +256,24 @@ CI (`.github/workflows/android.yml`) signs with the release keystore when
 `WORD_KEY_PASSWORD` secrets exist, and verifies the signature with `apksigner`
 before uploading the artifact.
 
+## Version control
+
+- `master` is the only long-lived branch; work lands as commits, not branches,
+  and every release is a `vX.Y.Z` tag on `master`.
+- `app.json` (`expo.version`) is the source of truth for the shipped version;
+  `package.json` mirrors it. `npm run version:check` asserts they agree, asserts
+  `versionCode` is a positive integer, and — on a tag build — asserts the tag
+  matches the version. CI runs it before it builds anything.
+- `npm run version:bump X.Y.Z` edits `app.json`, `package.json` and promotes the
+  `## [Unreleased]` section of `CHANGELOG.md` to a dated section, bumping
+  `versionCode` by one. It never commits or tags; that stays a reviewed step.
+- Release ritual: bump → fill the changelog → commit → `git tag -a vX.Y.Z` →
+  `git push origin master --follow-tags` → `gh release create vX.Y.Z <apk>`.
+- `CHANGELOG.md` is the readable history; the git log is the detailed one. Both
+  should make sense to someone who was not here.
+- `.gitattributes` normalises every text file to LF on checkout, so Windows
+  checkouts stop rewriting line endings on commit.
+
 ## Known gotchas
 
 - The workspace path contains a space; quote paths.
