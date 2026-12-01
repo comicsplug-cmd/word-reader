@@ -14,6 +14,7 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
   ArrowLeft,
+  ChevronRight,
   CloudOff,
   ExternalLink,
   Globe,
@@ -23,13 +24,13 @@ import {
 import {
   formatSyncTime,
   hostFor,
-  isEnglishSource,
   isSourceCacheStale,
-  languageCode,
+  isUsable,
   loadSourceCache,
   SOURCE_MANIFEST_URL,
   SOURCE_REPOSITORY_URL,
   sourceStats,
+  statusLabel,
   syncSourceManifest,
   type SourceCache,
   type SourcePlugin,
@@ -62,6 +63,22 @@ function SourceIcon({ plugin }: { plugin: SourcePlugin }) {
   );
 }
 
+function statusTone(status: SourcePlugin['status']): string {
+  switch (status) {
+    case 'ready':
+      return palette.moss;
+    case 'degraded':
+      return palette.gold;
+    case 'gated':
+      return palette.emberDeep;
+    case 'unreachable':
+    case 'broken':
+      return palette.danger;
+    default:
+      return palette.inkMuted;
+  }
+}
+
 export default function SourcesScreen() {
   const router = useRouter();
   const [cache, setCache] = useState<SourceCache | null>(null);
@@ -69,7 +86,7 @@ export default function SourcesScreen() {
   const [syncing, setSyncing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState('');
-  const [englishOnly, setEnglishOnly] = useState(true);
+  const [usableOnly, setUsableOnly] = useState(true);
   const [helpOpen, setHelpOpen] = useState(false);
 
   const refresh = async () => {
@@ -82,7 +99,7 @@ export default function SourcesScreen() {
       setError(
         caught instanceof Error
           ? caught.message
-          : 'The source repository could not be reached.',
+          : 'The source pack could not be reached.',
       );
     } finally {
       setSyncing(false);
@@ -101,12 +118,10 @@ export default function SourcesScreen() {
     return () => {
       alive = false;
     };
-    // The initial sync runs once; the refresh handler reads current state itself.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const stats = useMemo(
-    () => (cache ? sourceStats(cache.plugins) : { total: 0, english: 0, languages: 0 }),
+    () => (cache ? sourceStats(cache.plugins) : { total: 0, ready: 0, gated: 0, languages: 0 }),
     [cache],
   );
 
@@ -114,7 +129,7 @@ export default function SourcesScreen() {
     if (!cache) return [];
     const needle = query.trim().toLowerCase();
     return cache.plugins
-      .filter(plugin => (englishOnly ? isEnglishSource(plugin) : true))
+      .filter(plugin => (usableOnly ? isUsable(plugin) : true))
       .filter(plugin =>
         needle
           ? [plugin.name, plugin.site, plugin.id, plugin.lang]
@@ -124,7 +139,7 @@ export default function SourcesScreen() {
           : true,
       )
       .sort((a, b) => a.name.localeCompare(b.name));
-  }, [cache, englishOnly, query]);
+  }, [cache, usableOnly, query]);
 
   const header = (
     <View>
@@ -146,8 +161,8 @@ export default function SourcesScreen() {
         <Text style={styles.eyebrow}>THE ENGINE ROOM</Text>
         <Text style={styles.pageTitle}>Sources</Text>
         <Text style={styles.subtitle}>
-          The scraper plugins that find chapters. WORD keeps the catalog in front
-          and the machinery out of sight.
+          Nine curated sources, each checked for a real search, a real book and a
+          real chapter. Gated sites stay listed until a browser check clears them.
         </Text>
       </View>
 
@@ -166,13 +181,13 @@ export default function SourcesScreen() {
             <Globe size={20} color={palette.cream} />
           </View>
           <View style={styles.repoCopy}>
-            <Text style={styles.repoEyebrow}>LNREADER PLUGIN REPOSITORY</Text>
+            <Text style={styles.repoEyebrow}>WORD SOURCE PACK</Text>
             <Text style={styles.repoTitle}>
               {loading && !cache
-                ? 'Reading the manifest…'
+                ? 'Reading the pack…'
                 : error && !cache
-                  ? 'Repository unreachable'
-                  : `${stats.total} sources, one shelf`}
+                  ? 'Pack unreachable'
+                  : `${stats.total} curated sources`}
             </Text>
           </View>
           <View
@@ -196,13 +211,13 @@ export default function SourcesScreen() {
           </View>
           <View style={styles.repoDivider} />
           <View style={styles.repoStat}>
-            <Text style={styles.repoStatValue}>{stats.english}</Text>
-            <Text style={styles.repoStatLabel}>ENGLISH</Text>
+            <Text style={styles.repoStatValue}>{stats.ready}</Text>
+            <Text style={styles.repoStatLabel}>READY</Text>
           </View>
           <View style={styles.repoDivider} />
           <View style={styles.repoStat}>
-            <Text style={styles.repoStatValue}>{stats.languages}</Text>
-            <Text style={styles.repoStatLabel}>LANGUAGES</Text>
+            <Text style={styles.repoStatValue}>{stats.gated}</Text>
+            <Text style={styles.repoStatLabel}>VERIFY</Text>
           </View>
         </View>
 
@@ -254,28 +269,28 @@ export default function SourcesScreen() {
           />
         </View>
         <Pressable
-          onPress={() => setEnglishOnly(value => !value)}
+          onPress={() => setUsableOnly(value => !value)}
           style={({ pressed }) => [
             styles.filterButton,
-            englishOnly && styles.filterButtonActive,
+            usableOnly && styles.filterButtonActive,
             pressed && styles.pressed,
           ]}
         >
-          <Search size={14} color={englishOnly ? palette.cream : palette.inkSoft} />
+          <Search size={14} color={usableOnly ? palette.cream : palette.inkSoft} />
           <Text
             style={[
               styles.filterText,
-              englishOnly && styles.filterTextActive,
+              usableOnly && styles.filterTextActive,
             ]}
           >
-            EN
+            USABLE
           </Text>
         </Pressable>
       </View>
 
       <View style={styles.listHeader}>
         <Text style={styles.listTitle}>
-          {englishOnly ? 'English sources' : 'All sources'}
+          {usableOnly ? 'Usable sources' : 'All sources'}
         </Text>
         <Text style={styles.listCount}>{sources.length}</Text>
       </View>
@@ -283,7 +298,7 @@ export default function SourcesScreen() {
       {loading && !cache ? (
         <View style={styles.loadingWrap}>
           <ActivityIndicator size="large" color={palette.ember} />
-          <Text style={styles.loadingText}>Reading the source manifest…</Text>
+          <Text style={styles.loadingText}>Reading the source pack…</Text>
         </View>
       ) : null}
     </View>
@@ -300,7 +315,12 @@ export default function SourcesScreen() {
         ListHeaderComponent={header}
         renderItem={({ item }) => (
           <Pressable
-            onPress={() => void Linking.openURL(item.site)}
+            onPress={() =>
+              router.push({
+                pathname: '/source/[id]',
+                params: { id: item.id },
+              })
+            }
             style={({ pressed }) => [styles.sourceRow, pressed && styles.pressed]}
           >
             <SourceIcon plugin={item} />
@@ -312,10 +332,15 @@ export default function SourcesScreen() {
                 {hostFor(item.site)} · v{item.version}
               </Text>
             </View>
-            <View style={styles.langPill}>
-              <Text style={styles.langText}>{languageCode(item)}</Text>
+            <View style={[styles.statusPill, { borderColor: statusTone(item.status) }]}>
+              <View
+                style={[styles.statusInlineDot, { backgroundColor: statusTone(item.status) }]}
+              />
+              <Text style={[styles.statusPillText, { color: statusTone(item.status) }]}>
+                {statusLabel(item)}
+              </Text>
             </View>
-            <ExternalLink size={14} color={palette.inkFaint} />
+            <ChevronRight size={15} color={palette.inkFaint} />
           </Pressable>
         )}
         ListEmptyComponent={
@@ -331,13 +356,13 @@ export default function SourcesScreen() {
         ListFooterComponent={
           <View style={styles.footer}>
             <Text style={styles.footerText}>
-              Source list from the LNReader plugin repository, cached weekly.
+              Source list from the WORD source pack, cached daily.
             </Text>
             <Pressable
               onPress={() => void Linking.openURL(SOURCE_REPOSITORY_URL)}
               style={({ pressed }) => [styles.footerLink, pressed && styles.pressed]}
             >
-              <Text style={styles.footerLinkText}>lnreader-plugins</Text>
+              <Text style={styles.footerLinkText}>word-plugins</Text>
               <ExternalLink size={11} color={palette.emberDeep} />
             </Pressable>
           </View>
@@ -367,28 +392,28 @@ export default function SourcesScreen() {
             <View style={styles.helpCopy}>
               <Text style={styles.helpTitle}>Sources find chapters.</Text>
               <Text style={styles.helpText}>
-                WORD will pair a book with the sources that carry it, then stitch
-                chapter ranges together. One book can read from several sites.
+                Each source is checked for a working search, book details and a
+                readable chapter. Open a source to browse it live.
               </Text>
             </View>
           </View>
           <View style={styles.helpItem}>
             <Text style={styles.helpNumber}>03</Text>
             <View style={styles.helpCopy}>
-              <Text style={styles.helpTitle}>A human check stays human.</Text>
+              <Text style={styles.helpTitle}>Gated is not broken.</Text>
               <Text style={styles.helpText}>
-                If a site needs a captcha or sign-in, WORD will send you to a
-                browser page and put the source in the attention queue here.
+                A site that serves a captcha or Cloudflare check stays in the pack
+                and is marked for verification instead of being removed.
               </Text>
             </View>
           </View>
           <View style={styles.helpItem}>
             <Text style={styles.helpNumber}>04</Text>
             <View style={styles.helpCopy}>
-              <Text style={styles.helpTitle}>The list refreshes weekly.</Text>
+              <Text style={styles.helpTitle}>The pack refreshes daily.</Text>
               <Text style={styles.helpText}>
                 The manifest is fetched from GitHub and cached on this device.
-                When the repository is unreachable, the last good list remains.
+                When the pack is unreachable, the last good list remains.
               </Text>
             </View>
           </View>
@@ -712,6 +737,25 @@ const styles = StyleSheet.create({
     fontFamily: fonts.ui,
     fontSize: 10.5,
     color: palette.inkMuted,
+  },
+  statusPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    height: 22,
+    paddingHorizontal: 7,
+    borderRadius: 7,
+    borderWidth: 1,
+  },
+  statusInlineDot: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+  },
+  statusPillText: {
+    fontFamily: fonts.uiSemi,
+    fontSize: 8,
+    letterSpacing: 0.3,
   },
   langPill: {
     height: 22,

@@ -28,9 +28,15 @@ const CREDITS = [
     url: 'https://standardebooks.org/',
   },
   {
+    title: 'WORD source pack',
+    role: 'Curated sources · MIT',
+    note: 'Nine checked sources with taxonomy, manifests and health probes. Chapter text is fetched live and never bundled with the app.',
+    url: 'https://github.com/comicsplug-cmd/word-plugins',
+  },
+  {
     title: 'LNReader',
     role: 'Source plugins · MIT',
-    note: 'The plugin repository that connects WORD to the wider web-novel world. WORD vendors the runtime, not the interface.',
+    note: 'The plugin architecture that WORD speaks. WORD keeps the runtime and the curated pack, not the interface.',
     url: 'https://github.com/LNReader/lnreader-plugins',
   },
   {

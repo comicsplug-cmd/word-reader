@@ -275,8 +275,8 @@ export default function ProfileScreen() {
               label="Sources & plugins"
               meta={
                 sourceCount
-                  ? `LNReader repository · ${sourceCount} sources`
-                  : 'LNReader repository · sync in Settings'
+                  ? `WORD source pack · ${sourceCount} sources`
+                  : 'WORD source pack · sync in Settings'
               }
               onPress={() => router.push('/settings/sources')}
             />

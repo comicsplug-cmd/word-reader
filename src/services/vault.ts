@@ -209,6 +209,89 @@ export async function downloadChapters(
   return { saved, skipped, folderName };
 }
 
+export interface LiveChapter {
+  bookTitle: string;
+  author: string;
+  chapterTitle: string;
+  chapterNumber: number;
+  chapterCount?: number;
+  paragraphs: string[];
+  source: string;
+  sourceUrl: string;
+}
+
+function markdownForLiveChapter(chapter: LiveChapter): string {
+  const escape = (value: string) => JSON.stringify(value);
+  return [
+    '---',
+    `title: ${escape(chapter.chapterTitle)}`,
+    `book: ${escape(chapter.bookTitle)}`,
+    `author: ${escape(chapter.author)}`,
+    `chapter: ${chapter.chapterNumber}`,
+    chapter.chapterCount ? `of: ${chapter.chapterCount}` : null,
+    `source: ${escape(chapter.source)}`,
+    `source_url: ${escape(chapter.sourceUrl)}`,
+    `downloaded: ${escape(new Date().toISOString())}`,
+    '---',
+    '',
+    `# ${chapter.chapterTitle}`,
+    '',
+    ...chapter.paragraphs.flatMap(paragraph => [paragraph, '']),
+  ]
+    .filter((line): line is string => line !== null)
+    .join('\n');
+}
+
+export async function saveLiveChapter(
+  chapter: LiveChapter,
+  vault: VaultLocation,
+): Promise<{ fileName: string; skipped: boolean }> {
+  const fileName = `${String(chapter.chapterNumber).padStart(3, '0')} - ${
+    safeName(chapter.chapterTitle) || `Chapter ${chapter.chapterNumber}`
+  }.md`;
+  const contents = markdownForLiveChapter(chapter);
+  const folderName = safeName(chapter.bookTitle) || 'Untitled';
+
+  if (Platform.OS === 'web') {
+    downloadInBrowser(fileName, contents);
+    return { fileName, skipped: false };
+  }
+
+  const bookDir =
+    Platform.OS === 'android'
+      ? await ensureBookDirectory(vault.uri, chapter.bookTitle)
+      : `${vault.uri}${folderName}/`;
+
+  if (Platform.OS !== 'android') {
+    await FileSystem.makeDirectoryAsync(bookDir, { intermediates: true }).catch(
+      () => undefined,
+    );
+  }
+
+  const existing =
+    Platform.OS === 'android'
+      ? await SAF.readDirectoryAsync(bookDir).catch(() => [])
+      : await FileSystem.readDirectoryAsync(bookDir).catch(() => []);
+  const alreadyThere = existing.some(uri => {
+    const decoded = decodeURIComponent(uri).replace(/\/$/, '');
+    return (decoded.split('/').pop() ?? '').toLowerCase() === fileName.toLowerCase();
+  });
+  if (alreadyThere) return { fileName, skipped: true };
+
+  if (Platform.OS === 'android') {
+    const fileUri = await SAF.createFileAsync(bookDir, fileName, 'text/markdown');
+    await SAF.writeAsStringAsync(fileUri, contents, {
+      encoding: FileSystem.EncodingType.UTF8,
+    });
+  } else {
+    await FileSystem.writeAsStringAsync(`${bookDir}${fileName}`, contents, {
+      encoding: FileSystem.EncodingType.UTF8,
+    });
+  }
+
+  return { fileName, skipped: false };
+}
+
 export async function saveSingleChapter(
   book: Book,
   index: number,

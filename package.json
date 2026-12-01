@@ -1,6 +1,6 @@
 {
   "name": "word",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/atkinson-hyperlegible": "^0.4.1",
@@ -13,6 +13,7 @@
     "@noble/ciphers": "^2.4.0",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-native-community/slider": "5.2.1",
+    "cheerio": "^1.0.0",
     "dayjs": "^1.11.23",
     "expo": "~58.0.26",
     "expo-blur": "~58.0.6",
@@ -48,7 +49,8 @@
     "@types/node": "^26.6.6",
     "@types/react": "~19.3.0",
     "adm-zip": "^0.6.1",
-    "cheerio": "^1.0.0",
+    "eslint": "^9.0.0",
+    "eslint-config-expo": "~58.0.4",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -58,7 +60,8 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "catalog": "node scripts/build-catalog.mjs",
-    "classics": "node scripts/build-classics.mjs"
+    "classics": "node scripts/build-classics.mjs",
+    "lint": "expo lint"
   },
   "private": true
 }

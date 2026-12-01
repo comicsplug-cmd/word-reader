@@ -331,7 +331,7 @@ export default function BookScreen() {
             <Text style={styles.pairingTitle}>No source paired yet.</Text>
             <Text style={styles.pairingBody}>
               WORD holds this book’s identity and metadata. Chapter discovery runs
-              through the LNReader source engine — once a source is paired, this page
+              through the WORD source pack — once a source is paired, this page
               becomes a readable, storable edition.
             </Text>
             <View style={styles.pairingActions}>

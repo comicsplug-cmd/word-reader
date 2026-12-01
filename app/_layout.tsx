@@ -70,6 +70,9 @@ export default function RootLayout() {
             options={{ animation: 'fade', gestureEnabled: false }}
           />
           <Stack.Screen name="search" options={{ animation: 'fade_from_bottom' }} />
+          <Stack.Screen name="source/[id]" />
+          <Stack.Screen name="source/novel" />
+          <Stack.Screen name="source/read" options={{ animation: 'fade' }} />
           <Stack.Screen name="settings/sources" />
           <Stack.Screen name="settings/vault" />
           <Stack.Screen name="settings/about" />
