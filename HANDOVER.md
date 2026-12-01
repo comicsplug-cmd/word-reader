@@ -271,6 +271,8 @@ before uploading the artifact.
   `git push origin master --follow-tags` → `gh release create vX.Y.Z <apk>`.
 - `CHANGELOG.md` is the readable history; the git log is the detailed one. Both
   should make sense to someone who was not here.
+- Shipped release notes are archived in `docs/releases/vX.Y.Z.md` and mirrored on
+  the GitHub release.
 - `.gitattributes` normalises every text file to LF on checkout, so Windows
   checkouts stop rewriting line endings on commit.
 
